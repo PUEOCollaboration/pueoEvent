@@ -223,6 +223,10 @@ pueo::nav::Attitude * pueo::Dataset::gps(bool force_load)
       //try one that matches realtime
       //TODO use the correct values once they're available
       int gpsEntry = fGpsTree->GetEntryNumberWithBestIndex(header()->corrected_trigger_time.GetSec(), header()->corrected_trigger_time.GetNanoSec());
+      if (gpsEntry == -1)
+      {
+        gpsEntry = fGpsTree->GetEntryNumberWithBestIndex(header()->triggerTime);
+      }
       fGpsTree->GetEntry(gpsEntry);
       fGpsDirty = false;
     }
