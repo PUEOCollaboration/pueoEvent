@@ -730,23 +730,20 @@ bool  pueo::Dataset::loadRun(int run, DataDirectory dir, bool dec)
   fname = TString::Format("%s/run%d/usefulEventFile%d.root", data_dir, run, run);
   fname2 = TString::Format("%s/run%d/SimulatedEventFile%d.root", data_dir, run, run); 
   fname3 = TString::Format("%s/run%d/SimulatedPueoEventFile%d.root", data_dir, run, run); 
-  if (TFile * f = openIfAnyExist(3, fname.Data(), fname2.Data(), fname3.Data()))
+  fname4 = TString::Format("%s/run%d/eventFile%d.root", data_dir, run, run); 
+  if (TFile *f = openIfExists(fname.Data()))
   {
      filesToClose.push_back(f); 
      fEventTree = (TTree*) f->Get("eventTree"); 
      fHaveUsefulFile = true; 
      fEventTree->SetBranchAddress("event",&fUsefulEvent); 
   }
-  else 
+  else if (TFile * f = openIfAnyExist(3, fname2.Data(), fname3.Data(), fname4.Data()))
   {
-    fname = TString::Format("%s/run%d/eventFile%d.root", data_dir, run, run); 
-    if (TFile *f = openIfExists(fname.Data()))
-    {
-       filesToClose.push_back(f); 
-       fEventTree = (TTree*) f->Get("eventTree"); 
-       fHaveUsefulFile = false; 
-       fEventTree->SetBranchAddress("event",&fRawEvent); 
-    }
+     filesToClose.push_back(f); 
+     fEventTree = (TTree*) f->Get("eventTree"); 
+     fHaveUsefulFile = false; 
+     fEventTree->SetBranchAddress("event",&fRawEvent); 
   }
 
   if (!fEventTree) 
